@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:15
+    container_name: counter-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: counterdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./app/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+
+  web-db:
+    build: ../app
+    container_name: web-counter-db
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_NAME=counterdb
+      - DB_USER=postgres
+      - DB_PASS=1234
+    command: ["uvicorn", "server_db:app", "--host", "0.0.0.0", "--port", "8080"]
+
+  web-memory:
+    build: ../app
+    container_name: web-counter-memory
+    ports:
+      - "8081:8081"
+    command: ["uvicorn", "server_memory:app", "--host", "0.0.0.0", "--port", "8081"]
+
+volumes:
+  db_data:

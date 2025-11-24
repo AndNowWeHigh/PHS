@@ -1,0 +1,18 @@
+hazelcast:
+  cluster-name: dev
+
+  network:
+    join:
+      tcp-ip:
+        enabled: true
+        member-list:
+          - hz1
+          - hz2
+          - hz3
+      multicast:
+        enabled: false
+
+  cp-subsystem:
+    cp-member-count: 3
+    group-size: 3
+    persistence-enabled: false
